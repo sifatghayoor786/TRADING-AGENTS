@@ -216,3 +216,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Aegis runtime artifacts
+.venv/
+aegis.db*
+data/history/
+*.db-journal
+*.db-wal
+*.db-shm

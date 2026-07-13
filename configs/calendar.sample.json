@@ -1,0 +1,9 @@
+[
+  {
+    "event_id": "SAMPLE-ONLY-NOT-REAL-1",
+    "ts_utc": 1767225600,
+    "currency": "USD",
+    "title": "SAMPLE placeholder event — replace with a real provider export",
+    "impact": "HIGH"
+  }
+]
