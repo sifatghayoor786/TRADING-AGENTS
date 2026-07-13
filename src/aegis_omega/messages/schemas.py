@@ -102,7 +102,7 @@ class TickMsg(BaseModel):
         return self.ask - self.bid
 
     @model_validator(mode="after")
-    def _sane(self) -> "TickMsg":
+    def _sane(self) -> TickMsg:
         if self.bid <= 0 or self.ask <= 0:
             raise ValueError("non-positive quote")
         if self.ask < self.bid:
@@ -124,7 +124,7 @@ class BarMsg(BaseModel):
     complete: bool = True
 
     @model_validator(mode="after")
-    def _valid_ohlc(self) -> "BarMsg":
+    def _valid_ohlc(self) -> BarMsg:
         if not (self.low <= self.open <= self.high and self.low <= self.close <= self.high):
             raise ValueError(f"impossible OHLC for {self.symbol}: {self.open}/{self.high}/{self.low}/{self.close}")
         if self.high < self.low:
@@ -170,7 +170,7 @@ class RegimeReport(BaseModel):
     features: dict[str, float] = Field(default_factory=dict)
 
     @model_validator(mode="after")
-    def _probs_sane(self) -> "RegimeReport":
+    def _probs_sane(self) -> RegimeReport:
         if self.probabilities:
             total = sum(self.probabilities.values())
             if not (0.99 <= total <= 1.01):
@@ -243,7 +243,7 @@ class TradeProposal(BaseModel):
     evidence: list[Evidence] = Field(default_factory=list)
 
     @model_validator(mode="after")
-    def _stop_on_correct_side(self) -> "TradeProposal":
+    def _stop_on_correct_side(self) -> TradeProposal:
         ref = self.entry_price
         if ref is not None:
             if self.direction == Direction.LONG and self.stop_price >= ref:

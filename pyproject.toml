@@ -41,4 +41,6 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
-ignore = ["E501", "B008"]
+# E741: `l` is the conventional OHLC "low" array name throughout quant code.
+# UP042: (str, Enum) is deliberate — pydantic v2 serializes values directly.
+ignore = ["E501", "B008", "E741", "UP042"]

@@ -3,8 +3,6 @@ cost-aware micro-scalping and the adaptive exit specialist."""
 
 from __future__ import annotations
 
-import numpy as np
-
 from ..messages.schemas import Direction, Evidence, RegimeLabel, SessionName, TradeProposal
 from .base import MarketView, StrategyAgent
 
@@ -207,7 +205,6 @@ class AdaptiveExitSpecialist(StrategyAgent):
     def advise(self, view: MarketView, direction: str, entry_price: float,
                current_stop: float | None) -> dict:
         tf = view.execution_tf
-        a = view.anatomy[tf]
         seq = view.sequences[tf]
         regime = view.regime.get(tf)
         atr = view.atr()

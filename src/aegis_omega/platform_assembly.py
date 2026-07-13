@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from .audit.selfaudit import SelfAuditAgent
 from .broker.base import BrokerAdapter
 from .broker.discovery import DiscoveryAgent
-from .broker.sim_adapter import SimBrokerAdapter, SimConfig, make_spec
+from .broker.sim_adapter import SimBrokerAdapter, SimConfig
 from .core.clock import Clock
 from .core.config import ProfileConfig, Settings, load_profile
 from .core.errors import BrokerUnavailableError, LiveInterlockError
@@ -140,6 +140,10 @@ def build_platform(settings: Settings | None = None, ledger: Ledger | None = Non
         mode=settings.mode, adapter=adapter, pipelines=pipelines, risk=risk,
         execution=execution, exposure=exposure, ledger=ledger,
         evaluation_interval_s=profile.evaluation_interval_seconds, clock=clock,
+        # No market data source exists on the simulator; enable the clearly
+        # labeled synthetic demo feed so PAPER/SHADOW are demonstrable.
+        synthetic_demo_feed=isinstance(adapter, SimBrokerAdapter)
+        and settings.mode in (Mode.PAPER, Mode.SHADOW, Mode.RESEARCH),
     )
     orchestrator.register_agents(
         [discovery, risk, execution, exposure, sessions, calendar,

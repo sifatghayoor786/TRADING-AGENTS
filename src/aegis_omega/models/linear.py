@@ -28,7 +28,7 @@ class LogisticModel:
             self.feature_stds = np.where(X.std(axis=0) > 0, X.std(axis=0), 1.0)
         return (X - self.feature_means) / self.feature_stds
 
-    def fit(self, X: np.ndarray, y: np.ndarray) -> "LogisticModel":
+    def fit(self, X: np.ndarray, y: np.ndarray) -> LogisticModel:
         X = self._standardize(np.asarray(X, dtype=float), fit=True)
         y = np.asarray(y, dtype=float)
         n, d = X.shape
@@ -68,7 +68,7 @@ class LogisticModel:
         }
 
     @classmethod
-    def from_dict(cls, d: dict) -> "LogisticModel":
+    def from_dict(cls, d: dict) -> LogisticModel:
         m = cls(l2=d.get("l2", 1.0))
         m.weights = np.array(d["weights"]) if d.get("weights") else None
         m.bias = d.get("bias", 0.0)
@@ -87,7 +87,7 @@ class GradientBoostedStumps:
     stumps: list[tuple[int, float, float, float]] = field(default_factory=list)
     base_score: float = 0.0
 
-    def fit(self, X: np.ndarray, y: np.ndarray) -> "GradientBoostedStumps":
+    def fit(self, X: np.ndarray, y: np.ndarray) -> GradientBoostedStumps:
         X = np.asarray(X, dtype=float)
         y = np.asarray(y, dtype=float)
         n, d = X.shape
@@ -137,7 +137,7 @@ class GradientBoostedStumps:
                 "stumps": [list(s) for s in self.stumps]}
 
     @classmethod
-    def from_dict(cls, d: dict) -> "GradientBoostedStumps":
+    def from_dict(cls, d: dict) -> GradientBoostedStumps:
         m = cls()
         m.base_score = d["base_score"]
         m.stumps = [tuple(s) for s in d["stumps"]]

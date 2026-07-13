@@ -21,15 +21,15 @@ from ..database.ledger import Ledger, LedgerReliability
 from ..debate.consensus import ConsensusEngine
 from ..execution.agent import ExecutionAgent
 from ..messages.schemas import Action, BarMsg
-from ..positions.managers import PositionCoordinator
+from ..orchestrator.pipeline import SymbolPipeline
 from ..portfolio.exposure import ExposureAgent
+from ..positions.managers import PositionCoordinator
 from ..risk.authority import RiskAuthority
 from ..risk.limits import RiskLimits
 from ..sessions.intel import SessionIntelligenceAgent
 from ..strategies.base import StrategyAgent
 from ..strategies.registry import build_swarm, entry_strategies
 from ..supervisor.supreme import SupremeTradeSupervisor
-from ..orchestrator.pipeline import SymbolPipeline
 
 
 @dataclass

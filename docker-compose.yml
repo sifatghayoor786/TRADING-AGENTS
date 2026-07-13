@@ -1,0 +1,49 @@
+# Backend services for production deployments.
+#
+# NOTE: The MetaTrader5 Python bridge is Windows-only, so the trading
+# process itself runs on the Windows machine hosting the MT5 terminal
+# (see docs/SETUP_WINDOWS.md). This compose file provides the production
+# database (and optional cache) those deployments point at via
+# AEGIS_DATABASE_URL. The API/dashboard container works anywhere for
+# PAPER/RESEARCH modes.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: aegis
+      POSTGRES_USER: aegis
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in your shell or .env}
+    volumes:
+      - aegis-pg:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aegis"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    profiles: ["cache"]      # optional: enable with `docker compose --profile cache up`
+
+  aegis-paper:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      AEGIS_MODE: PAPER
+      AEGIS_API_HOST: 0.0.0.0
+      AEGIS_API_PORT: "8787"
+    ports:
+      - "127.0.0.1:8787:8787"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles: ["paper"]
+
+volumes:
+  aegis-pg:

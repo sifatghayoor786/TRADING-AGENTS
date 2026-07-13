@@ -17,8 +17,8 @@ from __future__ import annotations
 import time
 from datetime import UTC, datetime
 
-from ..core.logging import get_logger
 from ..core.errors import BrokerUnavailableError
+from ..core.logging import get_logger
 from ..messages.schemas import Action, BarMsg, Direction, OrderRequest, OrderResultMsg, TickMsg
 from .base import (
     AccountInfo,

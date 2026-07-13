@@ -208,7 +208,7 @@ class SimBrokerAdapter(BrokerAdapter):
         up = bar.close >= bar.open
         path = (bar.open, bar.high, bar.low, bar.close) if up else (bar.open, bar.low, bar.high, bar.close)
         offsets = (0, duration // 3, 2 * duration // 3, duration - 1)
-        for mid, off in zip(path, offsets):
+        for mid, off in zip(path, offsets, strict=True):
             self.set_tick(
                 TickMsg(symbol=bar.symbol, ts_utc=bar.ts_open + off,
                         bid=mid - half_spread, ask=mid + half_spread)

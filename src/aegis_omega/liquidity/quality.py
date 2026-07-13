@@ -82,9 +82,11 @@ class LiquidityAgent(AgentBase):
 
         spreads = np.array(s.spreads) if s.spreads else np.array([current_spread_points])
         # Mid-rank percentile: ties count half, so a constant spread sits at
-        # the 50th percentile instead of degenerating to the 100th.
-        below = float((spreads < current_spread_points).mean())
-        ties = float((spreads == current_spread_points).mean())
+        # the 50th percentile instead of degenerating to the 100th. Ties are
+        # tolerance-based — point conversions introduce float noise.
+        tol = max(1e-9, 0.02 * abs(current_spread_points))
+        below = float((spreads < current_spread_points - tol).mean())
+        ties = float((np.abs(spreads - current_spread_points) <= tol).mean())
         pct = (below + 0.5 * ties) * 100.0
         recent = spreads[-20:]
         accelerating = len(recent) >= 10 and float(np.mean(recent[-5:])) > 1.5 * float(np.mean(recent[:5]))

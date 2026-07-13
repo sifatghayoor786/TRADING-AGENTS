@@ -127,7 +127,6 @@ class SessionOpeningAgent(StrategyAgent):
     min_rr = 1.5
 
     def propose(self, view: MarketView) -> TradeProposal | None:
-        st = view.structure[view.execution_tf]
         or_high = view.extras.get("opening_range_high")
         or_low = view.extras.get("opening_range_low")
         session_age_s = view.extras.get("session_age_s", 1e9)

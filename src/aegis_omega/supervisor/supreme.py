@@ -12,7 +12,7 @@ import time
 
 from ..core.agent import AgentBase
 from ..core.ids import idempotency_key, new_uuid
-from ..messages.schemas import Action, DebateRecord, Decision, AgentEnvelope, RiskVerdict
+from ..messages.schemas import Action, AgentEnvelope, DebateRecord, Decision, RiskVerdict
 
 
 class SupremeTradeSupervisor(AgentBase):

@@ -3,8 +3,6 @@ pullback scalping, multi-timeframe continuation and momentum expansion."""
 
 from __future__ import annotations
 
-import numpy as np
-
 from ..messages.schemas import Direction, Evidence, RegimeLabel, TradeProposal
 from .base import MarketView, StrategyAgent
 

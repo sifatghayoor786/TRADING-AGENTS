@@ -30,7 +30,7 @@ class RiskLimits(BaseModel):
     session_risk_caps_pct: dict[str, float] = Field(default_factory=dict)
 
     @classmethod
-    def from_profile(cls, profile) -> "RiskLimits":
+    def from_profile(cls, profile) -> RiskLimits:
         return cls(
             risk_per_trade_pct=profile.risk_per_trade_pct,
             max_portfolio_heat_pct=profile.max_portfolio_heat_pct,

@@ -8,7 +8,7 @@ ledger) — no metric is ever invented.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -82,7 +82,7 @@ class ResearchAgent(AgentBase):
     def transition_matrix(self, labels: list[str]) -> dict[str, dict[str, float]]:
         """Empirical transition probabilities between regime labels."""
         counts: dict[str, dict[str, int]] = {}
-        for a, b in zip(labels[:-1], labels[1:]):
+        for a, b in zip(labels[:-1], labels[1:], strict=False):
             counts.setdefault(a, {}).setdefault(b, 0)
             counts[a][b] += 1
         out: dict[str, dict[str, float]] = {}

@@ -17,7 +17,6 @@ from ..core.agent import AgentBase
 from ..messages.schemas import (
     AgentEnvelope,
     ConsensusResult,
-    DebateArgument,
     DebateRecord,
     ExposureReport,
     TradeProposal,

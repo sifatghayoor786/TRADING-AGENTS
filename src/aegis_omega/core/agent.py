@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import time
-from abc import ABC
+
+# AgentBase is a concrete base: shared identity/health/latency behaviour.
 from collections import deque
 from typing import Any
 
@@ -11,7 +12,7 @@ from .clock import Clock
 from .modes import AgentHealth
 
 
-class AgentBase(ABC):
+class AgentBase:
     """Common contract for every specialist agent in the swarm.
 
     Subclasses expose a unique ``agent_id``, a semantic ``version`` and a

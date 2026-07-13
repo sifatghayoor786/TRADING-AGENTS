@@ -101,7 +101,7 @@ class Settings(BaseSettings):
     calendar_file: str = "configs/calendar.sample.json"
 
     @model_validator(mode="after")
-    def _validate(self) -> "Settings":
+    def _validate(self) -> Settings:
         if self.mode == Mode.LIVE:
             self.assert_live_allowed()
         if self.telegram_enabled and not self.telegram_bot_token:

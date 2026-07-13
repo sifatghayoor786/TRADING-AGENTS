@@ -72,10 +72,15 @@ class ChiefOrchestrator(AgentBase):
         evaluation_interval_s: float = 2.0,
         heartbeat_timeout_s: float = 60.0,
         max_worker_restarts: int = 5,
+        synthetic_demo_feed: bool = False,
         clock: Clock | None = None,
         **kw,
     ) -> None:
         super().__init__(clock=clock, **kw)
+        #: When the broker is the simulator there is no market feed; this
+        #: flag enables a clearly-labeled deterministic synthetic feed so
+        #: PAPER mode is demonstrable end-to-end. Never data for research.
+        self.synthetic_demo_feed = synthetic_demo_feed
         self.mode = mode
         self.adapter = adapter
         self.pipelines = pipelines
@@ -92,6 +97,7 @@ class ChiefOrchestrator(AgentBase):
         self._stats: dict[str, WorkerStats] = {s: WorkerStats(s) for s in pipelines}
         self._risk_by_position: dict[str, float] = {}
         self._registered_agents: list[AgentBase] = []
+        self._demo_last: dict[str, tuple[float, int]] = {}
         self._stop = asyncio.Event()
         self.totals = {"candidates": 0, "approved": 0, "rejected": 0}
 
@@ -115,6 +121,12 @@ class ChiefOrchestrator(AgentBase):
         self.execution.reconcile(self.clock.ts())
         self.state = SystemState.READY
         self._stop.clear()
+        for agent in self._registered_agents:
+            if agent.health == AgentHealth.STARTING:
+                agent.start()
+        if self.synthetic_demo_feed:
+            self._bootstrap_synthetic_history()
+            self._tasks["_feed"] = asyncio.create_task(self._synthetic_feed())
         for symbol in self.pipelines:
             self._tasks[symbol] = asyncio.create_task(self._worker(symbol))
         self._tasks["_monitor"] = asyncio.create_task(self._monitor())
@@ -262,6 +274,77 @@ class ChiefOrchestrator(AgentBase):
                 "close_fraction": action.close_fraction, "new_stop": action.new_stop,
                 "reasons": action.reasons,
             }, self.clock.ts())
+
+    # ------------------------------------------------------------------ #
+    # Synthetic demo feed (simulator-only, clearly labeled)               #
+    # ------------------------------------------------------------------ #
+
+    def _demo_start_price(self, symbol: str) -> float:
+        spec = self.pipelines[symbol].spec
+        if symbol.startswith("XAU"):
+            return 2000.0
+        if symbol.startswith("XAG"):
+            return 24.0
+        return 150.0 if spec.digits == 3 else 1.1000
+
+    def _bootstrap_synthetic_history(self) -> None:
+        """Warm every pipeline with deterministic SYNTHETIC history ending
+        now, so the dashboard is alive immediately after start."""
+        from ..data.synthetic import synthetic_m1
+        now = int(self.clock.ts())
+        for i, (symbol, pipeline) in enumerate(self.pipelines.items()):
+            price = self._demo_start_price(symbol)
+            bars = synthetic_m1(symbol=symbol, n=600, seed=1000 + i,
+                                start_ts=now - 600 * 60, start_price=price,
+                                base_vol=price * 7e-5)
+            for bar in bars:
+                if hasattr(self.adapter, "process_bar"):
+                    self.adapter.process_bar(bar)
+                pipeline.on_m1_bar(bar)
+            self._demo_last[symbol] = (bars[-1].close, bars[-1].ts_open)
+        self.ledger.record_event("synthetic_demo_feed", self.agent_id,
+                                 {"note": "SYNTHETIC demonstration feed active — "
+                                          "not market data, not research evidence"},
+                                 self.clock.ts())
+        log.warning("SYNTHETIC demo feed active (simulated broker, no market data source)")
+
+    async def _synthetic_feed(self) -> None:
+        """Real-time-paced continuation of the synthetic series: a tick per
+        second, a completed M1 bar each minute. Timestamps track the wall
+        clock so staleness/clock-drift checks behave exactly as live."""
+        import random
+
+        from ..messages.schemas import BarMsg, TickMsg
+        rng = random.Random(2024)
+        forming: dict[str, list[float]] = {}
+        while not self._stop.is_set():
+            await asyncio.sleep(1.0)
+            now = self.clock.ts()
+            for symbol, pipeline in self.pipelines.items():
+                price, last_bar_ts = self._demo_last[symbol]
+                vol = price * 2e-5
+                price = max(price + rng.gauss(0, vol), price * 0.5)
+                spec = pipeline.spec
+                half = spec.spread_typical_points * spec.point / 2
+                if hasattr(self.adapter, "set_tick"):
+                    self.adapter.set_tick(TickMsg(symbol=symbol, ts_utc=now,
+                                                  bid=price - half, ask=price + half))
+                path = forming.setdefault(symbol, [price])
+                path.append(price)
+                bar_open = last_bar_ts + 60
+                if now >= bar_open + 60:          # bucket complete
+                    o, h, l, c = path[0], max(path), min(path), path[-1]
+                    bar = BarMsg(symbol=symbol, timeframe="M1", ts_open=bar_open,
+                                 open=round(o, spec.digits), high=round(h, spec.digits),
+                                 low=round(l, spec.digits), close=round(c, spec.digits),
+                                 tick_volume=float(len(path)),
+                                 spread_points=spec.spread_typical_points)
+                    if hasattr(self.adapter, "process_bar"):
+                        self.adapter.process_bar(bar)
+                    forming[symbol] = [price]
+                    self._demo_last[symbol] = (price, bar_open)
+                else:
+                    self._demo_last[symbol] = (price, last_bar_ts)
 
     # ------------------------------------------------------------------ #
     # Monitoring                                                          #

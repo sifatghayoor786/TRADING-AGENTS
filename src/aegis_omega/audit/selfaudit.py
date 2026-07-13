@@ -106,7 +106,7 @@ class SelfAuditAgent(AgentBase):
         for sid, trades in by_strategy.items():
             escalations = 0
             opportunities = 0
-            for prev, cur in zip(trades[:-1], trades[1:]):
+            for prev, cur in zip(trades[:-1], trades[1:], strict=False):
                 if prev["net"] < 0 and prev["volume"] > 0:
                     opportunities += 1
                     if cur["volume"] > prev["volume"] * 1.5:

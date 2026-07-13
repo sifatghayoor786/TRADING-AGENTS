@@ -9,7 +9,6 @@ segments) so structure, regime and strategy code paths are all exercised.
 
 from __future__ import annotations
 
-import math
 import random
 
 from ..messages.schemas import BarMsg
